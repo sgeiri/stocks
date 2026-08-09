@@ -21,10 +21,15 @@ variables = json.load(open('variables.json'))
 #%%
 # READ ALL EXCHANGES
 # LIMITED AMOUNT OF CALLS
-url = f'https://eodhd.com/api/exchanges-list/?api_token='+EOD_TOKEN+'&fmt=json'
-exchanges = pl.json_normalize(requests.get(url).json())
+exchanges = pl.read_csv('exchanges.csv')
 
-exchanges.write_csv('exchanges.csv')
+if exchanges.shape[0]==0:
+  url = f'https://eodhd.com/api/exchanges-list/?api_token='+EOD_TOKEN+'&fmt=json'
+  exchanges = pl.json_normalize(requests.get(url).json())
+
+  exchanges.write_csv('exchanges.csv')
+else:
+  print("Exchange list already harvested")
 
 #%%
 # READ SELECTED EXCHANGES
