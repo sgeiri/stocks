@@ -2,21 +2,17 @@
 
 #%% INIT
 import os
-import pip
 import json
 import requests
-import pandas as pd
 import polars as pl
-import polars.selectors as cs
-
-from plotnine import *
-from plotnine.options import set_option
 
 # SUBSCRIBED WITH EODH
 # TOKEN PROVIDED BY THEM
 EOD_TOKEN = os.getenv('EOD_TOKEN')
 
-variables = json.load(open('variables.json'))
+# DOWNLOAD VARIABLE FILE
+variables = json.load('variables.json')
+
 
 #%%
 # READ ALL EXCHANGES
