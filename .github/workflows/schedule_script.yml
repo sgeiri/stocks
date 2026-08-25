@@ -1,0 +1,25 @@
+name: Run Python Script on Schedule
+
+on:
+  schedule:
+    - cron: '0 6 * * *'  # Runs at 00:00 UTC every day
+  workflow_dispatch:      # Allows manual triggering from GitHub UI
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'  # Use your script's Python version
+
+      - name: Install dependencies
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run script
+        run: python harvester.py
