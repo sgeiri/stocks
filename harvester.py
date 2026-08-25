@@ -60,4 +60,5 @@ response = r2.put_object(
     Key="storage.csv",
     Body=buffer
 )
+
 # %%

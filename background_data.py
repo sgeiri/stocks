@@ -13,7 +13,6 @@ EOD_TOKEN = os.getenv('EOD_TOKEN')
 # DOWNLOAD VARIABLE FILE
 variables = json.load('variables.json')
 
-
 #%%
 # READ ALL EXCHANGES
 # LIMITED AMOUNT OF CALLS
