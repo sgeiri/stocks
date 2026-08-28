@@ -23,41 +23,40 @@ r2_bucket = os.environ['R2_BUCKET']
 # DOWNLOAD VARIABLE FILE
 variables = json.load(r2.get_object(Bucket=r2_bucket, Key='variables.json')['Body'])
 
-#%%
-# DOWNLOAD THE STORAGE FILE
-storage = pd.read_csv(r2.get_object(Bucket=r2_bucket, Key='storage.csv')['Body'])
-storage['Date'] = pd.to_datetime(storage['Date'])
-storage.set_index('Date', inplace=True)
+#%% -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+# YAHOO DATA
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-#%%
+# DOWNLOAD THE CURRENT STORAGE
+yahooStore = pd.read_csv(r2.get_object(Bucket=r2_bucket, Key='yahoo_store.csv')['Body'])
+yahooStore['Date'] = pd.to_datetime(yahooStore['Date'])
+yahooStore.set_index('Date', inplace=True)
+
 # GET NEWEST DATA FOR THE TICKERS
 yfRes = yf.download(
-    tickers=variables['tickers'], 
+    tickers=variables['yahooTick'], 
     period="1y",      # 1 Year timeline
     interval="1d",    # Daily EOD candles
     group_by="ticker" # Structure data by symbol
   )
 
-#%%
-# PROCESS THE YF RESULT 
+# PROCESS THE YAHOO RESULTS
 for ticker in yfRes.columns.levels[0]:
   chunk = yfRes[ticker].copy()
   chunk['Ticker'] = ticker
 
-  storage = pd.concat([storage, chunk])
+  yahooStore = pd.concat([yahooStore, chunk])
 
-storage = storage.drop_duplicates()
+yahooStore = yahooStore.drop_duplicates()
 
-# %%
-# WRITE THE PARSED_DATA TO R2 BUCKET
+# WRITE THE PROCESSED DATA TO R2 BUCKET
 buffer = io.BytesIO()
-storage.to_csv(buffer, index=True)
+yahooStore.to_csv(buffer, index=True)
 buffer.seek(0)
 
-# Upload directly from the buffer (streaming)
 response = r2.put_object(
     Bucket=r2_bucket,
-    Key="storage.csv",
+    Key="yahoo_store.csv",
     Body=buffer
 )
 
