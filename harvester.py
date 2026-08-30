@@ -4,6 +4,7 @@ import os
 import io
 import json
 import boto3
+import requests
 import pandas as pd
 import yfinance as yf
 
@@ -25,8 +26,7 @@ variables = json.load(r2.get_object(Bucket=r2_bucket, Key='variables.json')['Bod
 
 #%% -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 # YAHOO DATA
-# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
-
+# -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 # DOWNLOAD THE CURRENT STORAGE
 yahooStore = pd.read_csv(r2.get_object(Bucket=r2_bucket, Key='yahoo_store.csv')['Body'])
 yahooStore['Date'] = pd.to_datetime(yahooStore['Date'])
@@ -57,6 +57,37 @@ buffer.seek(0)
 response = r2.put_object(
     Bucket=r2_bucket,
     Key="yahoo_store.csv",
+    Body=buffer
+)
+
+#%% -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+# EODHD DATA
+# -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+# DOWNLOAD THE CURRENT STORAGE
+eodStore = pd.read_csv(r2.get_object(Bucket=r2_bucket, Key='eod_store.csv')['Body'])
+
+# COLLECT DATA
+with requests.Session() as s:
+  tickGroup = variables['eodTick']
+
+  for tick in tickGroup:
+    download = s.get('https://eodhd.com/api/eod/'+tick+'?api_token='+os.environ['EOD_TOKEN'])
+
+    eodRes = pd.read_csv(io.StringIO(download.content.decode('utf-8')))
+    eodRes['Ticker'] = tick
+
+    eodStore = pd.concat([eodStore, eodRes])
+
+eodStore.drop_duplicates(inplace=True)
+
+# WRITE THE PROCESSED DATA TO R2 BUCKET
+buffer = io.BytesIO()
+eodStore.to_csv(buffer, index=False)
+buffer.seek(0)
+
+response = r2.put_object(
+    Bucket=r2_bucket,
+    Key="eod_store.csv",
     Body=buffer
 )
 

@@ -1,9 +1,9 @@
 name: Run Python Script on Schedule
 
 on:
-  schedule:
-    - cron: '0 6 * * *'  # Runs at 00:00 UTC every day
-  workflow_dispatch:     # Allows manual triggering from GitHub UI
+  # schedule:
+  #   - cron: '0 6 * * *'  # Runs at 00:00 UTC every day
+  workflow_dispatch:      # Allows manual triggering from GitHub UI
 
 jobs:
   run-script:
